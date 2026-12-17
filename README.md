@@ -4,18 +4,6 @@
 
 Backend developer. Java and Python. Minecraft mods, plugins, and server-side tooling.
 
-<br />
-
-<a href="https://ru.namemc.com/profile/Mr_Catcraft">
-  <img src="https://img.shields.io/badge/NameMC-62B47A?style=for-the-badge&logo=minecraft&logoColor=white" alt="NameMC" />
-</a>
-<a href="https://modrinth.com/user/Mr_Catcraft">
-  <img src="https://img.shields.io/badge/Modrinth-00AF5C?style=for-the-badge&logo=modrinth&logoColor=white" alt="Modrinth" />
-</a>
-<a href="https://github.com/Mr-Catcraft">
-  <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
-</a>
-
 </div>
 
 ## About
@@ -29,32 +17,30 @@ In addition to Minecraft, I write utility programs, experiment with system-level
 
 ## Stack
 
-<table align="center">
-<tr>
-<td valign="top" width="50%" align="center">
-
-**Languages**
-
-<img src="https://skillicons.dev/icons?i=py,java,js,html,css" alt="Languages" />
-
-**Build and versioning**
-
-<img src="https://skillicons.dev/icons?i=maven,gradle,git,github" alt="Build tools" />
-
-</td>
-<td valign="top" width="50%" align="center">
-
-**IDEs**
-
-<img src="https://skillicons.dev/icons?i=idea,pycharm,vscode" alt="IDEs" />
-
-**Design**
-
-<img src="https://skillicons.dev/icons?i=blender,figma,ps" alt="Design" />
-
-</td>
-</tr>
+<div align="center">
+<table>
+  <tr>
+    <td align="center" width="420">
+      <b>Languages</b><br><br>
+      <img src="https://skills.syvixor.com/api/icons?i=python,java,cpp,javascript,html,css3&perline=12&radius=40" height="45" alt="Languages" />
+    </td>
+    <td align="center" width="420">
+      <b>IDEs</b><br><br>
+      <img src="https://skills.syvixor.com/api/icons?i=zed,vscodium,pycharm,intellijidea&perline=12&radius=40" height="45" alt="IDEs" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="420">
+      <b>Build & Versioning</b><br><br>
+      <img src="https://skills.syvixor.com/api/icons?i=apachemaven,cmake,gradle,github,gitbash,git&perline=12&radius=40" height="45" alt="Build tools" />
+    </td>
+    <td align="center" width="420">
+      <b>Design</b><br><br>
+      <img src="https://skills.syvixor.com/api/icons?i=blender,davinciresolve,figma,adobephotoshop&perline=12&radius=40" height="45" alt="Design" />
+    </td>
+  </tr>
 </table>
+</div>
 
 ## GitHub Stats
 
