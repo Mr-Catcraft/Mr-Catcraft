@@ -8,7 +8,7 @@ import urllib.request
 from collections import defaultdict
 
 SVG_W = 780
-PAD = 18
+PAD = 14
 MAX_LANGS = 50
 
 ABOUT_TEXT = (
@@ -19,15 +19,6 @@ ABOUT_TEXT = (
     "In addition to Minecraft, I write utility programs, experiment with system-level tools "
     "in Linux, and study rendering and resource processing in Blender."
 )
-
-FALLBACK_COLORS = {
-    "C++": "#f34b7d", "Java": "#b07219", "JavaScript": "#f1e05a",
-    "TypeScript": "#3178c6", "Rust": "#dea584", "CSS": "#563d7c",
-    "GLSL": "#5686a5", "HTML": "#e34c26", "CMake": "#DA3434",
-    "Python": "#3572A5", "Shell": "#89e051", "Batchfile": "#C1F12E",
-    "C": "#555555", "C#": "#178600", "Go": "#00ADD8", "Kotlin": "#A97BFF",
-    "Lua": "#000080", "PHP": "#4F5D95", "Ruby": "#701516", "Swift": "#F05138",
-}
 
 GRAPHQL_URL = "https://api.github.com/graphql"
 QUERY = """
@@ -132,7 +123,7 @@ def normalize(user):
     total_bytes = sum(lang_bytes.values()) or 1
     langs = []
     for name, size in sorted(lang_bytes.items(), key=lambda x: x[1], reverse=True)[:MAX_LANGS]:
-        color = lang_color.get(name) or FALLBACK_COLORS.get(name) or "#8b949e"
+        color = lang_color.get(name) or "#8b949e"
         langs.append({"name": name, "percent": size / total_bytes * 100, "color": color})
 
     all_days = []
@@ -224,7 +215,7 @@ def normalize(user):
         week_start = dt.date.fromisocalendar(year, week_num, 1)
         week_end = week_start + dt.timedelta(days=6)
         best_week_label = (
-            f"{week_start.strftime('%b %d')} - {week_end.strftime('%b %d')}"
+            f"{week_start.strftime('%b %d')} – {week_end.strftime('%b %d')}"
             f" ({iso_weeks[best_week_key]})"
         )
     else:
@@ -276,41 +267,41 @@ def render_svg(data):
 
     about_lines = []
     for para in ABOUT_TEXT.split("\n\n"):
-        about_lines.extend(textwrap.wrap(para, width=86))
+        about_lines.extend(textwrap.wrap(para, width=88))
         about_lines.append("")
     if about_lines and about_lines[-1] == "":
         about_lines.pop()
 
-    cursor = 16
-    header_h = 50
+    cursor = 14
+    header_h = 46
     header_y = cursor
     cursor += header_h
 
     about_y = cursor
-    about_h = 44 + len(about_lines) * 23 + 14
-    cursor += about_h + 12
+    about_h = 42 + len(about_lines) * 23 + 12
+    cursor += about_h + 10
 
     stat_y = cursor
-    stat_h = 70
-    cursor += stat_h + 12
+    stat_h = 68
+    cursor += stat_h + 10
 
     mid_y = cursor
-    mid_h = 200
-    cursor += mid_h + 12
+    mid_h = 198
+    cursor += mid_h + 10
 
     row3_y = cursor
-    row3_h = 194
-    cursor += row3_h + 12
+    row3_h = 190
+    cursor += row3_h + 10
 
     creative_y = cursor
-    creative_h = 194
-    cursor += creative_h + 12
+    creative_h = 190
+    cursor += creative_h + 10
 
     langs = data["langs"]
     lang_rows = (len(langs) + 3) // 4 if langs else 0
     langs_y = cursor
-    langs_h = 78 + max(1, lang_rows) * 25 + 12
-    cursor += langs_h + 12
+    langs_h = 76 + max(1, lang_rows) * 24 + 12
+    cursor += langs_h + 10
 
     footer_y = cursor
     svg_h = footer_y + 28
@@ -318,17 +309,17 @@ def render_svg(data):
     stat_gap = 8
     stat_w = (inner_w - stat_gap * 5) / 6
 
-    streak_w = 170
+    streak_w = 168
     act_x = PAD + streak_w + 10
     act_w = SVG_W - PAD - act_x
     hm_cell = 8.6
     hm_gap = 1.4
     hm_x0 = act_x + 18
-    hm_y0 = mid_y + 86
+    hm_y0 = mid_y + 84
     hm_w = weeks_count * (hm_cell + hm_gap) - hm_gap
     hm_h = 7 * hm_cell + 6 * hm_gap
 
-    chart_y0 = mid_y + 42
+    chart_y0 = mid_y + 40
     chart_h = 30
     week_totals = [
         sum(day["contributionCount"] for day in week["contributionDays"])
@@ -395,31 +386,31 @@ def render_svg(data):
             if 0 < col < weeks_count - 1:
                 label = dt.date.fromisoformat(first_valid["date"]).strftime("%b")
                 month_labels.append(
-                    f'<text x="{hm_x0 + col * (hm_cell + hm_gap):.1f}" y="{hm_y0 + hm_h + 17:.1f}" '
+                    f'<text x="{hm_x0 + col * (hm_cell + hm_gap):.1f}" y="{hm_y0 + hm_h + 16:.1f}" '
                     f'font-size="11.5" fill="var(--muted)">{label}</text>'
                 )
             last_month = month
 
-    wd_w = 356
+    wd_w = 354
     weekday_totals = data["weekday_totals"]
     total_wd = sum(weekday_totals) or 1
     max_wd = max(weekday_totals) or 1
     wd_names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     wd_rows = []
-    bar_track_x = PAD + 96
-    bar_track_w = 184
+    bar_track_x = PAD + 94
+    bar_track_w = 182
     for i, total in enumerate(weekday_totals):
-        y = row3_y + 54 + i * 20
+        y = row3_y + 52 + i * 20
         ratio = total / max_wd if max_wd else 0
         share = total / total_wd * 100
         bw = max(6, ratio * bar_track_w) if total > 0 else 6
         wd_rows.append(
-            f'<text x="{PAD + 16}" y="{y + 4}" font-size="13" fill="var(--text)">{wd_names[i]}</text>'
+            f'<text x="{PAD + 14}" y="{y + 4}" font-size="13" fill="var(--text)">{wd_names[i]}</text>'
             f'<rect x="{bar_track_x}" y="{y - 5}" width="{bar_track_w}" height="10" rx="5" fill="var(--empty)"/>'
             f'<rect class="h-bar" style="animation-delay:{i * 0.06:.2f}s" x="{bar_track_x}" y="{y - 5}" '
             f'width="{bw:.1f}" height="10" rx="5" fill="var(--green)" opacity="{0.55 + 0.45 * ratio:.2f}"/>'
             f'<text x="{PAD + wd_w - 52}" y="{y + 4}" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">{total}</text>'
-            f'<text x="{PAD + wd_w - 16}" y="{y + 4}" font-size="12" fill="var(--muted)" text-anchor="end">{share:.0f}%</text>'
+            f'<text x="{PAD + wd_w - 14}" y="{y + 4}" font-size="12" fill="var(--muted)" text-anchor="end">{share:.0f}%</text>'
         )
 
     cr_x = PAD + wd_w + 10
@@ -429,28 +420,28 @@ def render_svg(data):
     cr_rows = []
     if contrib_repos:
         for i, repo in enumerate(contrib_repos):
-            y = row3_y + 54 + i * 22
-            track_x = cr_x + 134
-            track_w = cr_w - 134 - 44
+            y = row3_y + 52 + i * 22
+            track_x = cr_x + 132
+            track_w = cr_w - 132 - 42
             bw = max(8, (repo["count"] / max_cr) * track_w)
             cr_rows.append(
-                f'<text x="{cr_x + 16}" y="{y + 4}" font-size="13" fill="var(--text)">{esc(cut(repo["name"], 17))}</text>'
+                f'<text x="{cr_x + 14}" y="{y + 4}" font-size="13" fill="var(--text)">{esc(cut(repo["name"], 17))}</text>'
                 f'<rect x="{track_x}" y="{y - 5}" width="{track_w}" height="10" rx="5" fill="var(--empty)"/>'
                 f'<rect class="h-bar" style="animation-delay:{i * 0.06:.2f}s" x="{track_x}" y="{y - 5}" '
                 f'width="{bw:.1f}" height="10" rx="5" fill="var(--accent)" opacity="0.85"/>'
-                f'<text x="{cr_x + cr_w - 16}" y="{y + 4}" font-size="13" font-weight="700" fill="var(--muted)" text-anchor="end">{repo["count"]}</text>'
+                f'<text x="{cr_x + cr_w - 14}" y="{y + 4}" font-size="13" font-weight="700" fill="var(--muted)" text-anchor="end">{repo["count"]}</text>'
             )
     else:
         cr_rows.append(
-            f'<text x="{cr_x + 16}" y="{row3_y + 64}" font-size="13" fill="var(--muted)">No repository contributions yet</text>'
+            f'<text x="{cr_x + 14}" y="{row3_y + 62}" font-size="13" fill="var(--muted)">No repository contributions yet</text>'
         )
 
     month_totals = data["month_totals"]
     max_month = max((m["count"] for m in month_totals), default=1) or 1
-    left_w = 376
-    m_x0 = PAD + 17
-    m_base_y = creative_y + 148
-    m_max_h = 74
+    left_w = 374
+    m_x0 = PAD + 15
+    m_base_y = creative_y + 146
+    m_max_h = 72
     m_step = 29
     m_bar_w = 18
     m_bars = []
@@ -469,8 +460,8 @@ def render_svg(data):
 
     right_x = PAD + left_w + 10
     right_w = SVG_W - PAD - right_x
-    rec_x0 = right_x + 16
-    rec_w = right_w - 32
+    rec_x0 = right_x + 14
+    rec_w = right_w - 28
     gap = 10
     cw = (rec_w - gap) / 2
     recs = data["records"]
@@ -485,16 +476,16 @@ def render_svg(data):
         col = idx % 2
         row = idx // 2
         x = rec_x0 + col * (cw + gap)
-        y = creative_y + 48 + row * 68
+        y = creative_y + 46 + row * 68
         rec_svg.append(
             f'<rect x="{x:.1f}" y="{y}" width="{cw:.1f}" height="56" rx="10" fill="var(--card)" stroke="var(--border)"/>'
             f'<text x="{x + 12:.1f}" y="{y + 18}" font-size="10.5" fill="var(--muted)" letter-spacing="0.7">{label}</text>'
             f'<text x="{x + 12:.1f}" y="{y + 42}" font-size="13.5" font-weight="700" fill="{color}">{esc(value)}</text>'
         )
 
-    bar_x = PAD + 18
-    bar_y = langs_y + 42
-    bar_w = inner_w - 36
+    bar_x = PAD + 16
+    bar_y = langs_y + 40
+    bar_w = inner_w - 32
     bar_h = 15
 
     bar_segments = []
@@ -508,13 +499,13 @@ def render_svg(data):
         cx += width
 
     col_w = bar_w / 4.0
-    grid_y0 = langs_y + 84
+    grid_y0 = langs_y + 82
     lang_items = []
     for idx, lang in enumerate(langs):
         col = idx % 4
         row = idx // 4
         x = bar_x + col * col_w
-        y = grid_y0 + row * 25
+        y = grid_y0 + row * 24
         name = esc(cut(lang["name"], 15))
         pct = f'{lang["percent"]:.2f}%' if lang["percent"] >= 0.01 else "<0.01%"
         lang_items.append(
@@ -546,15 +537,15 @@ def render_svg(data):
     for i, line in enumerate(about_lines):
         if line == "":
             continue
-        y = about_y + 52 + i * 23
+        y = about_y + 50 + i * 23
         about_svg_lines.append(
-            f'<text x="{PAD + 26}" y="{y}" font-size="14" fill="var(--text)">{esc(line)}</text>'
+            f'<text x="{PAD + 24}" y="{y}" font-size="14" fill="var(--text)">{esc(line)}</text>'
         )
 
     lang_content = (
         "".join(lang_items)
         if langs
-        else f'<text x="{bar_x}" y="{langs_y + 88}" font-size="14" fill="var(--muted)">No public language data</text>'
+        else f'<text x="{bar_x}" y="{langs_y + 86}" font-size="14" fill="var(--muted)">No public language data</text>'
     )
 
     shimmer_from = bar_x - 150
@@ -571,10 +562,6 @@ def render_svg(data):
       <stop offset="50%" stop-color="#ffffff" stop-opacity="0.32"/>
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="orbGrad" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
-    </radialGradient>
     <clipPath id="barClip"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="7.5"/></clipPath>
     <style>
       :root {{
@@ -606,10 +593,6 @@ def render_svg(data):
       text {{
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
       }}
-      @keyframes floatOrb {{
-        0%, 100% {{ transform: translate(0, 0); }}
-        50% {{ transform: translate(16px, -10px); }}
-      }}
       @keyframes drawLine {{
         0% {{ stroke-dashoffset: 1400; }}
         100% {{ stroke-dashoffset: 0; }}
@@ -630,61 +613,56 @@ def render_svg(data):
         0% {{ transform: scaleY(0.08); opacity: 0.2; }}
         100% {{ transform: scaleY(1); opacity: 1; }}
       }}
-      .orb {{ animation: floatOrb 16s ease-in-out infinite; }}
       .area-line {{ stroke-dasharray: 1400; animation: drawLine 1.8s cubic-bezier(.22,1,.36,1) forwards; }}
       .hm-cell {{ animation: fadeCell 0.8s ease-out both; }}
       .latest-cell {{ animation: pulseCell 2.4s ease-in-out infinite; }}
       .h-bar {{ transform-box: fill-box; transform-origin: left center; animation: growBar 1s cubic-bezier(.22,1,.36,1) both; }}
       .m-bar {{ transform-box: fill-box; transform-origin: bottom center; animation: growUp 1s cubic-bezier(.22,1,.36,1) both; }}
       @media (prefers-reduced-motion: reduce) {{
-        .orb, .area-line, .hm-cell, .latest-cell, .h-bar, .m-bar {{ animation: none !important; }}
+        .area-line, .hm-cell, .latest-cell, .h-bar, .m-bar {{ animation: none !important; }}
       }}
     </style>
   </defs>
 
-  <circle class="orb" cx="{SVG_W - 110}" cy="80" r="140" fill="url(#orbGrad)"/>
-  <circle class="orb" style="animation-delay:-7s" cx="120" cy="{svg_h - 90}" r="160" fill="url(#orbGrad)"/>
-
-  <text x="{PAD}" y="{header_y + 32}" font-size="26" font-weight="800" fill="var(--accent)">{esc(data["name"])} <tspan font-size="16" font-weight="400" fill="var(--muted)">@{esc(data["login"])}</tspan></text>
-  <text x="{SVG_W - PAD}" y="{header_y + 19}" font-size="13" fill="var(--text)" text-anchor="end">{data["followers"]} followers   {data["following"]} following</text>
-  <text x="{SVG_W - PAD}" y="{header_y + 38}" font-size="12.5" fill="var(--muted)" text-anchor="end">Joined GitHub {data["years"]} year{"s" if data["years"] != 1 else ""} ago</text>
+  <text x="{PAD}" y="{header_y + 30}" font-size="26" font-weight="800" fill="var(--accent)">{esc(data["name"])} <tspan font-size="16" font-weight="400" fill="var(--muted)">@{esc(data["login"])}</tspan></text>
+  <text x="{SVG_W - PAD}" y="{header_y + 30}" font-size="13" fill="var(--text)" text-anchor="end">{data["followers"]} followers   {data["following"]} following</text>
 
   <rect x="{PAD}" y="{about_y}" width="{inner_w}" height="{about_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
   <rect x="{PAD + 14}" y="{about_y + 16}" width="3.5" height="{about_h - 32}" rx="1.8" fill="var(--accent)"/>
-  <text x="{PAD + 26}" y="{about_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">ABOUT</text>
+  <text x="{PAD + 24}" y="{about_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">ABOUT</text>
   {"".join(about_svg_lines)}
 
   {cards}
 
   <rect x="{PAD}" y="{mid_y}" width="{streak_w}" height="{mid_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
-  <text x="{PAD + 16}" y="{mid_y + 26}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">STREAKS</text>
-  <rect x="{PAD + 16}" y="{mid_y + 42}" width="3.5" height="46" rx="1.8" fill="var(--orange)"/>
-  <text x="{PAD + 28}" y="{mid_y + 56}" font-size="12.5" fill="var(--muted)">Current streak</text>
-  <text x="{PAD + 28}" y="{mid_y + 84}" font-size="24" font-weight="800" fill="var(--orange)">{data["streaks"]["current"]} <tspan font-size="14" font-weight="500" fill="var(--muted)">days</tspan></text>
-  <rect x="{PAD + 16}" y="{mid_y + 98}" width="3.5" height="46" rx="1.8" fill="var(--gold)"/>
-  <text x="{PAD + 28}" y="{mid_y + 112}" font-size="12.5" fill="var(--muted)">Longest streak</text>
-  <text x="{PAD + 28}" y="{mid_y + 140}" font-size="24" font-weight="800" fill="var(--gold)">{data["streaks"]["longest"]} <tspan font-size="14" font-weight="500" fill="var(--muted)">days</tspan></text>
-  <text x="{PAD + 16}" y="{mid_y + 180}" font-size="13" fill="var(--muted)">Active days: <tspan font-weight="700" fill="var(--text)">{data["streaks"]["active_days"]}</tspan></text>
+  <text x="{PAD + 14}" y="{mid_y + 26}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">STREAKS</text>
+  <rect x="{PAD + 14}" y="{mid_y + 42}" width="3.5" height="46" rx="1.8" fill="var(--orange)"/>
+  <text x="{PAD + 26}" y="{mid_y + 56}" font-size="12.5" fill="var(--muted)">Current streak</text>
+  <text x="{PAD + 26}" y="{mid_y + 84}" font-size="24" font-weight="800" fill="var(--orange)">{data["streaks"]["current"]} <tspan font-size="14" font-weight="500" fill="var(--muted)">days</tspan></text>
+  <rect x="{PAD + 14}" y="{mid_y + 98}" width="3.5" height="46" rx="1.8" fill="var(--gold)"/>
+  <text x="{PAD + 26}" y="{mid_y + 112}" font-size="12.5" fill="var(--muted)">Longest streak</text>
+  <text x="{PAD + 26}" y="{mid_y + 140}" font-size="24" font-weight="800" fill="var(--gold)">{data["streaks"]["longest"]} <tspan font-size="14" font-weight="500" fill="var(--muted)">days</tspan></text>
+  <text x="{PAD + 14}" y="{mid_y + 178}" font-size="13" fill="var(--muted)">Active days: <tspan font-weight="700" fill="var(--text)">{data["streaks"]["active_days"]}</tspan></text>
 
   <rect x="{act_x}" y="{mid_y}" width="{act_w}" height="{mid_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
   <text x="{hm_x0}" y="{mid_y + 26}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">ACTIVITY (LAST YEAR)</text>
-  <text x="{act_x + act_w - 18}" y="{mid_y + 26}" font-size="13" font-weight="700" fill="var(--green)" text-anchor="end">{data["contributions"]} contributions</text>
+  <text x="{act_x + act_w - 16}" y="{mid_y + 26}" font-size="13" font-weight="700" fill="var(--green)" text-anchor="end">{data["contributions"]} contributions</text>
   <polygon points="{area_points}" fill="url(#areaGrad)"/>
   <polyline class="area-line" points="{line_points}" fill="none" stroke="#39d353" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
   {"".join(heatmap)}
   {"".join(month_labels)}
 
   <rect x="{PAD}" y="{row3_y}" width="{wd_w}" height="{row3_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
-  <text x="{PAD + 16}" y="{row3_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">WEEKDAY RHYTHM</text>
+  <text x="{PAD + 14}" y="{row3_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">WEEKDAY RHYTHM</text>
   {"".join(wd_rows)}
 
   <rect x="{cr_x}" y="{row3_y}" width="{cr_w}" height="{row3_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
-  <text x="{cr_x + 16}" y="{row3_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">TOP CONTRIBUTION REPOS</text>
+  <text x="{cr_x + 14}" y="{row3_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">TOP CONTRIBUTION REPOS</text>
   {"".join(cr_rows)}
 
   <rect x="{PAD}" y="{creative_y}" width="{left_w}" height="{creative_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
-  <text x="{PAD + 17}" y="{creative_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">MONTHLY MOMENTUM</text>
-  <text x="{PAD + left_w - 16}" y="{creative_y + 28}" font-size="12" font-weight="600" fill="var(--green)" text-anchor="end">Peak {esc(data["records"]["peak_month_title"])}</text>
+  <text x="{PAD + 15}" y="{creative_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">MONTHLY MOMENTUM</text>
+  <text x="{PAD + left_w - 14}" y="{creative_y + 28}" font-size="12" font-weight="600" fill="var(--green)" text-anchor="end">Peak {esc(data["records"]["peak_month_title"])}</text>
   {"".join(m_bars)}
 
   <rect x="{right_x}" y="{creative_y}" width="{right_w}" height="{creative_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
@@ -701,6 +679,7 @@ def render_svg(data):
   </g>
   {lang_content}
 
+  <text x="{PAD}" y="{footer_y + 14}" font-size="12" fill="var(--muted)">Joined GitHub {data["years"]} year{"s" if data["years"] != 1 else ""} ago</text>
   <text x="{SVG_W - PAD}" y="{footer_y + 14}" font-size="12" fill="var(--muted)" text-anchor="end">Updated {today.isoformat()}</text>
 </svg>'''
 
