@@ -46,12 +46,8 @@ In addition to Minecraft, I write utility programs, experiment with system-level
 
 <div align="center">
 
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/profile-details?username=Mr-Catcraft&theme=github_dark" alt="Profile details" />
-
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=Mr-Catcraft&theme=github_dark" alt="General stats" />
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/productive-time?username=Mr-Catcraft&theme=github_dark&utcOffset=3" alt="Productive time" />
-
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=Mr-Catcraft&theme=github_dark" alt="Repos per language" />
-<img src="https://github-profile-summary-cards.vercel.app/api/cards/most-commit-language?username=Mr-Catcraft&theme=github_dark" alt="Most commit language" />
+<a href="https://github.com/Mr-Catcraft">
+  <img src="./assets/github-showcase.svg" alt="GitHub Showcase" width="100%" />
+</a>
 
 </div>
