@@ -47,12 +47,13 @@ query($login: String!) {
       totalCommitContributions
       totalPullRequestContributions
       totalIssueContributions
-      commitContributionsByRepository(maxRepositories: 6) {
+      restrictedContributionsCount
+      commitContributionsByRepository(maxRepositories: 25) {
         repository { name url }
         contributions { totalCount }
       }
     }
-    repositories(first: 100, ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
       totalCount
       nodes {
         name
@@ -136,6 +137,9 @@ def normalize(user):
             weekday_totals[day_date.weekday()] += count
     all_days.sort()
 
+    today = dt.date.today()
+    cutoff = today - dt.timedelta(days=365)
+    all_days = [(d, c) for d, c in all_days if d > cutoff]
     active_days = sum(1 for _, c in all_days if c > 0)
 
     longest = 0
@@ -150,7 +154,6 @@ def normalize(user):
             current = 0
             prev = None
 
-    today = dt.date.today()
     current_streak = 0
     reversed_days = [(day, count) for day, count in all_days if day <= today]
     if reversed_days:
@@ -170,14 +173,14 @@ def normalize(user):
     created = dt.date.fromisoformat(user["createdAt"][:10])
     years = max(0, (today - created).days // 365)
 
+    login_lower = user["login"].lower()
     contrib_repos = []
-    for item in (
-        user["contributionsCollection"].get("commitContributionsByRepository") or []
-    ):
+    for item in (user["contributionsCollection"].get("commitContributionsByRepository") or []):
         repo = item.get("repository") or {}
+        name = repo.get("name") or ""
         count = (item.get("contributions") or {}).get("totalCount", 0)
-        if repo.get("name") and count > 0:
-            contrib_repos.append({"name": repo["name"], "count": count})
+        if name and count > 0 and name.lower() != login_lower:
+            contrib_repos.append({"name": name, "count": count})
     contrib_repos.sort(key=lambda x: x["count"], reverse=True)
     contrib_repos = contrib_repos[:6]
 
@@ -226,6 +229,9 @@ def normalize(user):
     active_pct = round(active_days / total_days * 100)
 
     cc = user["contributionsCollection"]
+    restricted = cc.get("restrictedContributionsCount", 0)
+    commits_total = cc["totalCommitContributions"] + restricted
+
     return {
         "login": user["login"],
         "name": user.get("name") or user["login"],
@@ -233,7 +239,7 @@ def normalize(user):
         "followers": user.get("followers", {}).get("totalCount", 0),
         "following": user.get("following", {}).get("totalCount", 0),
         "contributions": cal["totalContributions"],
-        "commits": cc["totalCommitContributions"],
+        "commits": commits_total,
         "prs": cc["totalPullRequestContributions"],
         "issues": cc["totalIssueContributions"],
         "repos": user["repositories"]["totalCount"],
@@ -666,7 +672,7 @@ def render_svg(data):
   {"".join(m_bars)}
 
   <rect x="{right_x}" y="{creative_y}" width="{right_w}" height="{creative_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
-  <text x="{rec_x0}" y="{creative_y + 28}" font-size="13" font-weight="700" fill="var(--accent)" letter-spacing="1.2">HIGHLIGHTS &amp; DOMAIN FOCUS</text>
+  <text x="{rec_x0}" y="{creative_y + 28}" font-size="13" font-weight="700" fill="var(--muted)" letter-spacing="1.2">HIGHLIGHTS &amp; DOMAIN FOCUS</text>
   {"".join(rec_svg)}
 
   <rect x="{PAD}" y="{langs_y}" width="{inner_w}" height="{langs_h}" rx="12" fill="var(--panel)" stroke="var(--border)"/>
